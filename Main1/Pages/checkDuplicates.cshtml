@@ -1,0 +1,89 @@
+﻿@page
+@model ICD_import_razorPages_core.Pages.checkDuplicatesModel
+@{
+    ViewData["Title"] = "checkDuplicates";
+}
+
+<h2 class="text-center" >Проверка дубликатов</h2>
+
+<a asp-page="/import" asp-page-handler="SettingsReset" class="btn btn-info" role="button">Задать другой список</a>
+@if (Model.IsCorrect)
+{
+    <h3 style="color:red;">Необходимо для поиска дубликатов</h3>
+    <form method="post">
+        <div class="block">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <h4><label asp-for="ObjectTitleHeader" class="control-label"></label></h4>
+                        @Html.DropDownListFor(c => Model.ObjectTitleHeader, Model.Headers, new { @class = "select2 col-md-4", @style = "width: 90%" })
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <h4><label asp-for="BirthDateHeaderId" class="control-label"></label></h4>
+                        @Html.DropDownListFor(c => Model.BirthDateHeaderId, Model.Headers, new { @class = "select2 select2-allow-clear col-md-4", @style = "width: 90%" })
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <h4><label asp-for="BirthDateFieldId" class="control-label"></label></h4>
+                        @Html.DropDownListFor(c => Model.BirthDateFieldId, Model.Fields, new { @class = "select2 select2-allow-clear col-md-4", @style = "width: 90%" })
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <input type="submit" value="Поиск дубликатов" />
+    </form>
+
+    <h3 style="color:blue;">В результате поиска дубликатов из списка в системе были найдены:</h3>
+
+    <div class="row">
+        <div class="col-md-6">
+            <h3> Новые лица:  @Model.toCreate.Count()</h3>
+            @foreach (var item in Model.toCreate)
+            {
+                <p><a href="@String.Concat(Model.Host,"ObjectData/Details/",item.ObjectDataId)">@item.Title</a></p>
+            }
+            <p><a name="duplicate"></a></p>
+        </div>
+        <div class="col-md-6">
+            <h3>Дубликаты :  @Model.Duplicates.Count()</h3>
+            @foreach (var item in Model.Duplicates.GroupBy(c => c.ObjectDataId, (c, dup) => new { key = c, dup = dup }).Select(x => x.dup.ToArray()[0]).ToList().OrderBy(c => c.ObjectTitle).ToList().GroupBy(c => c.ObjectTitle.Split('(')[0].ToLower().Trim()).OrderByDescending(c => c.Count()))
+            {
+                <p>@item.Key</p>
+                <ul>
+                    @foreach (var t in item)
+                    {
+                        <li><a href="@String.Concat(Model.Host,"ObjectData/Details/",t.ObjectDataId)">@t.ObjectTitle - @t.ObjectDataId</a></li>
+                    }
+                </ul>
+            }
+
+            @*@foreach (var t in Model.DuplicateObjectData)
+                {
+
+                     <p><a href="@String.Concat(Model.Host, "ObjectData/Details/", t.ObjectDataId)">@t.ObjectTitle - @t.ObjectDataId</a></p>
+                }*@
+        </div>
+    </div>
+}
+else
+{
+    <p></p>
+    <h4 style="color:darkorange; font-weight:bold;"> Необходимо задать список.</h4>
+}
+
+@section Scripts{
+    <script>
+
+        $('.select2').select2();
+        $('.select2-allow-clear').select2(
+            {
+                placeholder: 'Select...',
+                allowClear: true
+            });
+
+    </script>
+}

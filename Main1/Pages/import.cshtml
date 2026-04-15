@@ -1,0 +1,124 @@
+﻿@page
+@using  ICD_import_razorPages_core.Services
+
+@model ICD_import_razorPages_core.Pages.importModel
+@{
+    ViewData["Title"] = "import";
+}
+
+@if (ImportDataSettings.ObjectTypeId != 0)
+{
+    <h3>Текущие настройки импортирования</h3>
+    <div class="block" style="width:50%; padding-left:15px; padding-bottom: 20px">
+
+        <div>
+            <label>Список:</label>
+            @ImportDataSettings.FilePath
+        </div>
+
+        <div>
+            <label>Раздел:</label>
+            @Html.DropDownList("  ", new SelectList(Model.ObjectTypeList, "Value", "Text", ImportDataSettings.ObjectTypeId), new { @class = "form-control select2", @disabled = "disabled" })
+        </div>
+        @if (ImportDataSettings.SourceId.HasValue)
+        {
+            <div>
+                <label>Источник:</label>
+                @Html.DropDownList("  ", new SelectList(Model.SourceList, "Value", "Text", ImportDataSettings.SourceId), new { @class = "form-control select2", @disabled = "disabled" })
+            </div>
+        }
+    </div>
+    <a asp-page="/import" asp-page-handler="SettingsReset" class="btn btn-info" role="button">Сбросить настройки</a>
+}
+
+<h2 class="text-center">Для загрузки нового списка заполните форму</h2>
+<form method="post" enctype="multipart/form-data">
+    <div class="block col-md-6">
+        <div class="form-group m-b-20">
+            <h4><label asp-for="ObjectTypeId"></label></h4>
+            <select asp-for="ObjectTypeId" asp-items="Model.ObjectTypeList" class="form-control select2" id="objecttype-target"></select>
+
+            <h4><label asp-for="Upload" class="control-label"></label></h4>
+            <div class="fileinput fileinput-new m-b-20">
+                <input type="file" asp-for="Upload">
+            </div>
+            <h4><label asp-for="UploadEng" class="control-label"></label></h4>
+            <div class="fileinput fileinput-new m-b-20">
+                <input type="file" asp-for="UploadEng">
+            </div>
+        </div>
+        <div class="form-group m-b-20">
+            <h4><label asp-for="PhotosPath" class="control-label"></label></h4>
+            @Html.EditorFor(c => c.PhotosPath, new { htmlAttributes = new { @class = "form-control" } })
+        </div>
+
+    </div>
+    <div class="block col-md-6">
+        <h4 style="color:green;">Определить значение источника для импортируемых ИО</h4>
+        <label asp-for="SourceId"></label>
+        <select asp-for="SourceId" asp-items="Model.SourceList" class="form-control select2 select2-allow-clear"></select>
+
+        <h4 style="color:green;">Определить значение для словарного поля</h4>
+        <label asp-for="FieldForDictionaryId"></label>
+        <select asp-for="FieldForDictionaryId" class="form-control select2 select2-allow-clear" id="field-target"></select>
+
+        <label asp-for="DictionaryItemId"></label>
+        <select asp-for="DictionaryItemId" class="form-control select2 select2-allow-clear" id="dictionary-target"></select>
+    </div>
+    <div class="block col-md-12">
+        <p></p>
+        <button type="submit" class="btn custom-btn">
+            Загрузить
+        </button>
+    </div>
+</form>
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $("#objecttype-target").on("change", function () {
+                $list = $("#field-target");
+                $.ajax({
+                    url: "/import?handler=DictionaryFields",
+                    type: "GET",
+                    data: { id: $("#objecttype-target").val() },
+                    success: function (result) {
+                        $list.empty();
+                        $.each(result, function (i, item) {
+                            $list.append('<option value="' + item["value"] + '"> ' + item["text"] + ' </option>');
+                        });
+                        $("#field-target").val(null).trigger('change')
+                    },
+                    error: function () {
+                        alert("Произошла ошибка при получении списка полей словарного типа");
+                    }
+                });
+            });
+
+            $("#field-target").on("change", function () {
+                $list = $("#dictionary-target");
+                $.ajax({
+                    url: "/import?handler=DictionaryItems",
+                    type: "GET",
+                    data: { id: $("#field-target").val() },
+                    success: function (result) {
+                        $list.empty();
+                        $.each(result, function (i, item) {
+                            $list.append('<option value="' + item["value"] + '"> ' + item["text"] + ' </option>');
+                        });
+                    },
+                    error: function () {
+                        alert("Произошла ошибка при получении списка словарных значений");
+                    }
+                });
+            });
+
+            $('.select2').select2();
+            $('.select2-allow-clear').select2(
+                {
+                    placeholder: 'Выберите значение',
+                    allowClear: true
+                });
+            $('.select2-allow-clear').val("").trigger("change")
+        });
+    </script>
+}

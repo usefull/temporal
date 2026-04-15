@@ -1,0 +1,105 @@
+﻿@page
+@model ICD_import_razorPages_core.Pages.MapModel
+@using ICD_import_razorPages_core.Services
+
+@{
+    ViewData["Title"] = "Map";
+}
+
+<h2 class="text-center">Соответствия</h2>
+<p></p>
+@if (Model.IsCorrect)
+{
+
+<form method="post">
+    <div class="block">
+        <div class="form-group">
+            <a asp-page="/import" asp-page-handler="SettingsReset" class="btn btn-info" role="button">Задать другой список</a>
+            <input type="submit" class="btn btn-danger" value="Предварительная проверка информационных объектов списка перед загрузкой в систему" />
+        </div>
+        <p></p>
+        <p></p>
+        <p></p>
+        <div class="row">
+            <div class="block" style="width:50%; padding-left:15px">
+                <!-- <div class="form-group">
+                    <h4><label asp-for="IfUpdate" class="control-label"></label></h4>
+                    @Html.EditorFor(c => c.IfUpdate)
+                </div>-->
+                <h3 style="color:red;">Необходимо для поиска дубликатов</h3>
+                <div class="form-group">
+                    <h4><label asp-for="ObjectTitleHeader" class="control-label"></label></h4>
+                    @Html.DropDownListFor(c => c.ObjectTitleHeader, Model.Headers, new { @class = "select2 col-md-4", @style = "width: 90%" })
+                </div>
+
+                <div class="form-group">
+                    <h4><label asp-for="BirthDateFieldId" class="control-label"></label></h4>
+                    @Html.DropDownListFor(c => c.BirthDateFieldId, new SelectList(Model.Maps, "FieldId", "FieldTitle"), new { @class = "select2 select2-allow-clear col-md-4", @style = "width: 90%" })
+                </div>
+                @if (ImportDataSettings.ifWithPhoto)
+                {
+                    <h3 style="color:green;">Поле для фотографий</h3>
+                    <div class="form-group">
+                        <h4><label asp-for="PhotoFieldId" class="control-label"></label></h4>
+                        @Html.DropDownListFor(c => c.PhotoFieldId, Model.PhotoFields, new { @class = "select2 col-md-4" })
+                    </div>
+                }
+            </div>
+            <div class="col-md-6">
+                <h3><label asp-for="Maps" class="control-label"></label></h3>
+                <div class="block">
+                    @for (int i = 0; i < Model.Maps.Count(); i++)
+                    {
+                        <div class="form-group">
+                            <h4>@Model.Maps[i].FieldTitle</h4>
+                            @Html.HiddenFor(v => v.Maps[i].FieldId)
+                            <label>Заголовок таблицы</label><br />
+                            @Html.ListBoxFor(c => c.Maps[i].HeaderIds, new MultiSelectList(Model.Headers, "Value", "Text"), new { @class = "select2 js-example-basic-multiple js-states" })
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <h3><label asp-for="DictionaryMaps" class="control-label"></label></h3>
+                <div class="block">
+                    @for (int i = 0; i < Model.DictionaryMaps.Count(); i++)
+                    {
+                        <div class="form-group">
+                            <h4>@Model.DictionaryMaps[i].FieldTitle</h4>
+                            @Html.HiddenFor(v => v.DictionaryMaps[i].FieldId)
+                            @Html.HiddenFor(v => v.DictionaryMaps[i].DictionaryId)
+                            <label>Заголовок таблицы</label><br />
+                            @Html.DropDownListFor(c => c.DictionaryMaps[i].HeaderId, new SelectList(Model.Headers, "Value", "Text"), new { @class = "select2 select2-allow-clear" })
+                        </div>
+                    }
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <input type="submit" class="btn btn-danger" value="Загрузить информационные объекты из списка в систему" />
+</form>
+
+       
+
+}
+else
+{
+    <h4 style="color:darkorange; font-weight:bold;"> Необходимо задать список.</h4>
+}
+
+
+@section Scripts{
+    <script>
+        $('.select2').select2();
+        $('.select2-allow-clear').select2(
+            {
+                placeholder: 'Выберите значение',
+                allowClear: true
+            });
+        $('.select2-allow-clear').val("").trigger("change")
+    </script>
+}

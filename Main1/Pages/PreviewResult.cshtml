@@ -1,0 +1,154 @@
+﻿@page "{handler?}"
+@model ICD_import_razorPages_core.Pages.PreviewResultModel
+@{
+    ViewData["Title"] = "PreviewResult";
+}
+
+<h2 class="text-center">Результаты</h2>
+@if (Model.IsCorrect)
+{
+
+    @*@if (Model.AddedPhotos.Count() > 0)
+        {
+            <div class="row">
+                <div class="col-md-12">
+                    <h3> Добавлено фотографий:  @Model.AddedPhotos.Count()</h3>
+                    @foreach (var item in Model.AddedPhotos)
+                    {
+                        <p>@item</p>
+                    }
+
+                </div>
+            </div>
+        }*@
+
+    @if (@Model.CreatedObjectData.Count() < 1 && Model.UpdatedDuplicateObjectData.Count() < 1)
+    {
+        <form method="post">
+            <input type="submit" class="btn btn-danger" value="Импортировать информационные объекты в систему">           
+        </form>
+        <p></p>
+        <p>
+            Загрузка списка еще не производилась.
+        </p>
+    }
+    else
+    {
+        <h3 style="color:green;">В результате обработки списка было:</h3>
+        <div class="list-group" id="myList" role="tablist">
+            <a class="list-group-item list-group-item-action active" data-toggle="list" href="#home" role="tab">Создано новых информационных объектов:  @Model.CreatedObjectData.Count()</a>
+            <a class="list-group-item list-group-item-action" data-toggle="list" href="#profile" role="tab"> Дубликаты (обновленные информационные объекты) :  @Model.UpdatedDuplicateObjectData.Count()</a>
+            <a class="list-group-item list-group-item-action" data-toggle="list" href="#messages" role="tab">Добавлено фотографий:  @Model.AddedPhotos.Count()</a>
+
+        </div>
+
+        <!-- Tab panes -->
+        <div class="tab-content">
+            <div class="tab-pane active" id="home" role="tabpanel">
+                @foreach (var item in Model.CreatedObjectData)
+                {
+                    <p><a href="@String.Concat(Model.Host, "ObjectData/Details/", item.ObjectDataId)">@item.Title</a></p>
+                }
+            </div>
+            <div class="tab-pane" id="profile" role="tabpanel">
+                @foreach (var t in Model.UpdatedDuplicateObjectData)
+                {
+                    <p><a href="@String.Concat(Model.Host, "ObjectData/Details/", t.ObjectDataId)">@t.ObjectTitle - @t.ObjectDataId</a></p>
+                }
+            </div>
+
+            <div class="tab-pane" id="messages" role="tabpanel">
+                @foreach (var item in Model.AddedPhotos)
+                {
+                    <p>@item</p>
+                }
+            </div>
+        </div>
+
+
+
+        @*<div class="row">
+                <div class="col-md-6">
+                    <h3> Создано новых лиц:  @Model.CreatedObjectData.Count()</h3>
+                    @foreach (var item in Model.CreatedObjectData)
+                    {
+                        <p><a href="@String.Concat(Model.Host, "ObjectData/Details/", item.ObjectDataId)">@item.Title</a></p>
+                    }
+                    <p><a name="duplicate"></a></p>
+                </div>
+                <div class="col-md-6">
+                    <h3> Дубликаты (обновленные) :  @Model.UpdatedDuplicateObjectData.Count()</h3>
+                    @foreach (var t in Model.UpdatedDuplicateObjectData)
+                    {
+                        <p><a href="@String.Concat(Model.Host, "ObjectData/Details/", t.ObjectDataId)">@t.ObjectTitle - @t.ObjectDataId</a></p>
+                    }
+
+                   --- @foreach (var t in Model.DuplicateObjectData)
+                        {
+
+                             <p><a href="@String.Concat(Model.Host, "ObjectData/Details/", t.ObjectDataId)">@t.ObjectTitle - @t.ObjectDataId</a></p>
+                        } ----
+                </div>
+            </div>*@
+    }
+
+
+
+    <h3 style="color:blue;">В результате поиска дубликатов были найдены:</h3>
+
+    <div class="row">
+        <div class="col-md-6">
+            <h3> Информационные объекты не найденные в системе:  @Model.toCreateObjectData.Count()</h3>
+            @foreach (var item in Model.toCreateObjectData)
+            {
+                <p><a href="@String.Concat(Model.Host,"ObjectData/Details/",item.ObjectDataId)">@item.Title</a></p>
+            }
+            <p><a name="duplicate"></a></p>
+        </div>
+        <div class="col-md-6">
+            <h3>Информационные объекты найденные в системе (дубликаты) :  @Model.DuplicateObjectData.Count()</h3>
+            @foreach (var item in Model.DuplicateObjectData.GroupBy(c => c.ObjectDataId, (c, dup) => new { key = c, dup = dup }).Select(x => x.dup.ToArray()[0]).ToList().OrderBy(c => c.ObjectTitle).ToList().GroupBy(c => c.ObjectTitle.Split('(')[0].ToLower().Trim()).OrderByDescending(c => c.Count()))
+            {
+                <p>@item.Key</p>
+                <ul>
+                    @foreach (var t in item)
+                    {
+                        <li><a href="@String.Concat(Model.Host,"ObjectData/Details/",t.ObjectDataId)">@t.ObjectTitle - @t.ObjectDataId</a></li>
+                    }
+                </ul>
+            }
+
+            @*@foreach (var t in Model.DuplicateObjectData)
+                {
+
+                     <p><a href="@String.Concat(Model.Host, "ObjectData/Details/", t.ObjectDataId)">@t.ObjectTitle - @t.ObjectDataId</a></p>
+                }*@
+        </div>
+    </div>
+
+
+
+    @*@foreach (var item in Model.DuplicateObjectData)
+        {
+            <p><a href="@String.Concat(Model.Host,"ObjectData/Details/",item.ObjectDataId)">@item.ObjectTitle</a></p>
+        }*@
+}
+else
+{
+    <p>Переданы некорректные данные</p>
+}
+
+
+@section Scripts{
+    <script>
+
+        $('#myList a').on('click', function (e) {
+            e.preventDefault();
+            $(this).tab('show');
+            $('#myList a').removeClass("active");
+            $(this).addClass("active");
+        });
+
+
+    </script>
+}
